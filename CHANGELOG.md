@@ -1,3 +1,8 @@
+## Version 3.0.1
+Released **5th Dec 2026 08:26:09pm** - *2 commits*
+- 62b15f9 fix: x-total-pages is no longer used, use x-next-page
+- 7e3ad53 style: change colours
+
 ## Version 3.0.0
 Released **29th Oct 2026 10:11:03pm** - *2 commits*
 - 4623f46 feat: show total contributions
@@ -57,4 +62,4 @@ Released **24th May 2026 08:04:21pm** - *26 commits*
 - a79d1bb first pass as a lambda
 - 1d4761f chore: .gitignore
 
-       
+        
