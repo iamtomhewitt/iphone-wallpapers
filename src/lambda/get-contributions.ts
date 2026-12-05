@@ -21,31 +21,34 @@ export const handler = withErrorHandling(
         });
 
         const events = await response.json() as any[];
-        const totalPages = Number(response.headers.get('x-total-pages') || 1);
 
         return {
           events: events.map(e => ({
             action: e.action_name,
             createdAt: e.created_at.split('T')[0],
           })),
-          totalPages,
+          nextPage: response.headers.get('x-next-page'),
         };
       };
 
-      const { totalPages } = await fetchByPage(1);
+      const allEvents = [];
+      const data = await fetchByPage(1);
+      let { nextPage } = data;
+      allEvents.push(data.events);
 
-      return await Promise.all(
-        Array.from({
-          length: totalPages,
-        }, (_, i) => fetchByPage(i),
-        ))
-        .then(items => items.map(item => item.events))
-        .then(items => items.flat())
-        .then(items => items.filter(item => !['left'].includes(item.action)))
-        .then(items => items.reduce((acc: any, { createdAt }) => {
+      while (nextPage) {
+        const { events, nextPage: next } = await fetchByPage(parseInt(nextPage));
+        nextPage = next;
+        allEvents.push(events);
+      }
+
+      return allEvents
+        .flat()
+        .filter(item => !['left'].includes(item.action))
+        .reduce((acc: any, { createdAt }) => {
           acc[createdAt] = (acc[createdAt] ?? 0) + 1;
           return acc;
-        }, {}));
+        }, {});
     };
 
     const getGithubContributions = async (username: string) => {
